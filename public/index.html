@@ -13,21 +13,30 @@
 <header>
 <a class="brand" href="#home"><span class="mark"><img src="penguin.png" alt=""></span>Servermate</a>
 <nav><button data-guide>How it works</button><a href="#servers">Your servers</a></nav>
-<a class="pill ghost" href="#connect">Connect Discord</a>
 </header>
 <main>
-<section id="home"><div class="pitch">
-<h1 tabindex="-1">Your server. <em>Your AI.</em></h1>
-<p>Manage your Discord server from ChatGPT. Create channels, organize roles, and publish embeds in plain English.</p>
-<div class="actions"><a class="pill primary" href="#connect">Get started</a><a class="pill ghost" href="#demo">Try the demo</a></div></div><canvas id="art" aria-label="Servermate penguin"></canvas>
+<section id="home">
+<div class="pitch">
+<h1 tabindex="-1">Manage Discord<br>from <span>ChatGPT.</span></h1>
+<p>Describe the changes you want. Servermate shows you what will change before you approve it.</p>
+<a class="pill primary launch" href="#connect">Connect Discord</a>
+<small>Preview the setup with a sample server.</small>
+</div>
+<div id="demo" aria-label="Interactive server demo">
+<div class="bar"><b>Interactive demo</b><button id="reset">↺ &nbsp;Reset</button></div>
+<div class="tabs" role="group" aria-label="Choose a task"><i></i><button>Channels</button><button>Roles</button><button>Embeds</button></div>
+<div class="prompt"><span>You</span><div id="request"></div></div>
+<div class="reply"><span class="mark"><img src="penguin.png" alt=""></span><strong>Servermate</strong><small id="summary" role="status"></small></div>
+<div id="preview"></div>
+<div class="bottom"><button id="edit">Edit details</button><button id="apply" class="pill primary">Apply to demo</button></div>
+</div>
 </section>
-<section id="demo" class="sheet" hidden><div class="heading"><h1 tabindex="-1">Northstar</h1><span class="tag">Local demo</span><button id="reset">Reset</button></div><div id="tree"></div><p role="status" id="feedback">Pick an example or type “Add channel music”.</p><div class="choices"><button>Add channel</button><button>Add role</button><button>Post embed</button></div><form id="composer"><textarea aria-label="Demo prompt" maxlength="160" rows="1" placeholder="Create a channel called highlights"></textarea><button type="submit" aria-label="Run example">Run</button></form></section>
 <section id="connect" hidden class="sheet">
 <h1 tabindex="-1">Connect Discord</h1>
 <p>Servermate will use your Discord profile and server list to find servers you own or administer.</p>
 <label><input type="checkbox" id="join"><span>Join the Servermate community <small>Optional. Allows Servermate to add you to its official Discord server when you link.</small></span></label>
 <button class="pill primary full" id="continue">Preview your servers</button>
-<small class="note">Preview only. Discord sign-in is unavailable. No account will be linked or joined.</small>
+<small class="note">Preview only. Discord sign-in is unavailable. No account will be linked and no server will be joined.</small>
 </section>
 <section id="servers" hidden class="sheet">
 <div class="heading"><h1 tabindex="-1">Your servers</h1><span class="tag">Demo</span></div>

@@ -6,6 +6,7 @@ const servers = [
 ]
 const dialog = document.querySelector('dialog')
 function modal(title, paragraphs, action, callback) {
+  $("confirm").disabled=false
   $('title').textContent = title
   $('body').replaceChildren(...paragraphs.map(text => {
     const p = document.createElement('p')
@@ -65,11 +66,12 @@ function renderServers() {
   }))
 }
 function route() {
-  const target = ['servers','connect','demo'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
+  const target = ['servers','connect'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
   document.querySelectorAll('main section').forEach(section => section.hidden = section.id !== target)
   document.body.classList.toggle('inner', target !== 'home')
   $(target).querySelector('h1').focus({preventScroll:true})
-  window.scrollTo(0,0)
+  if (location.hash === '#demo') document.getElementById('demo').scrollIntoView({block:'center'})
+  else window.scrollTo(0,0)
 }
 renderServers()
 window.addEventListener('hashchange',route)

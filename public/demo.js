@@ -1,98 +1,79 @@
-// DOM adaptation of 21st.dev/@ibelick/components/prompt-input
-const input = document.querySelector('#composer textarea')
-const examples = ['Create a channel called highlights','Add a role called Designer','Post an embed saying Welcome to Northstar!']
-function resizeInput() {
-  input.style.height = 'auto'
-  input.style.height = Math.min(input.scrollHeight,120)+'px'
+// Local change previews. Switching examples keeps each independent draft.
+const presets = [
+  {label:'Category',name:'Game night',items:['team-finder','match-chat','highlights']},
+  {label:'Role',name:'Event host',items:['Create events','Send messages','Embed links']},
+  {label:'Title',name:'Welcome to Northstar!',items:['Grab a role, introduce yourself in #general, and join us for game night on Friday.']}
+]
+let drafts, active=0
+const tabs=[...document.querySelectorAll('.tabs button')]
+function node(tag,text,cls=''){
+  const el=document.createElement(tag)
+  el.className=cls
+  el.textContent=text
+  return el
 }
-input.oninput = resizeInput
-input.onkeydown = e => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-    e.preventDefault()
-    $('composer').requestSubmit()
+function render(){
+  const {name,items,applied}=drafts[active]
+  const prompts=[
+    'Create a “'+name+'” category with '+items.map(x=>'#'+x).join(', ')+'.',
+    'Create the “'+name+'” role that can host events and post announcements.',
+    'Post a welcome embed titled “'+name+'” in #welcome.'
+  ]
+  $('request').textContent=prompts[active]
+  $('summary').textContent=applied?'Applied to demo':['1 category · 3 channels','1 role · 3 permissions','1 embed · #welcome'][active]
+  const preview=$('preview')
+  preview.classList.toggle('done',!!applied)
+  preview.replaceChildren()
+  const title=node('div','Northstar','server')
+  title.prepend(node('span','N','north'))
+  title.append(node('small',applied?'Updated':'Preview'))
+  preview.append(title)
+  const body=node('div','','content')
+  if(active===0){
+    body.append(node('b','⌄  '+name.toUpperCase()))
+    items.forEach(item=>body.append(node('div','#   '+item,'line')))
+  } else if(active===1){
+    body.append(node('b','●   '+name,'role'))
+    items.forEach(item=>body.append(node('div','✓   '+item,'line')))
+  } else {
+    const embed=node('div','','embed')
+    embed.append(node('strong',name),node('div',items[0]))
+    body.append(embed)
   }
+  preview.append(body)
+  $('apply').textContent=applied?'Undo changes':'Apply to demo'
+  $('edit').textContent=applied?'Next example':'Edit details'
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===active)))
+  document.querySelector('.tabs i').style.transform='translateX('+active*100+'%)'
 }
-document.querySelectorAll('.choices button').forEach((button,index) => {
-  button.onclick = () => {input.value=examples[index]; resizeInput(); input.focus()}
-})
-function addItem(text,kind='') {
-  const item=document.createElement('div')
-  item.textContent=text
-  item.className=kind
-  $('tree').append(item)
-  if (!$("demo").hidden) item.scrollIntoView({block:'nearest'})
-}
-function resetDemo() {
-  $('tree').replaceChildren()
-  for(const text of ['#  general','#  announcements','@  Member']) addItem(text)
-  input.value=''
-  input.style.height='24px'
-  $('feedback').textContent='Pick an example or type “Add channel music”.'
-}
-$('reset').onclick=resetDemo
-resetDemo()
-$('composer').onsubmit=e=>{
-  e.preventDefault()
-  const match=input.value.trim().match(/^(?:create|add|post|make)\s+(?:an?\s+)?(channel|role|embed)\s+(?:(?:called|named|saying)\s+)?(.+)$/i)
-  if(!match){$('feedback').textContent='Use “Add channel music”, “Add role DJ” or “Post embed Hello”.';return}
-  const kind=match[1].toLowerCase()
-  let name=match[2].replace(/^[#@]/,'').trim()
-  if(kind==='channel') name=name.toLowerCase().replace(/\s+/g,'-')
-  const value=({channel:'#  ',role:'@  ',embed:''})[kind]+name
-  if(!name||[...$('tree').children].some(x=>x.textContent.toLowerCase()===value.toLowerCase())){
-    $('feedback').textContent='Choose a new, unique name or message.';return
-  }
-  addItem(value,kind)
-  $('feedback').textContent='Added to the local demo. Reset to undo all changes.'
-  input.value='';resizeInput()
-}
-// Canvas port of 21st.dev/@cult-ui/components/bg-animated-fractal-dot-grid.
-// Use the original penguin raster as a mask and animate only during interaction.
-const canvas=$('art'), ctx=canvas.getContext('2d')
-const logo=document.querySelector('.mark img')
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-function initArt(){
-  const size=1024, dotSpacing=12, waveRadius=240, waveIntensity=32
-  canvas.width=canvas.height=size
-  ctx.drawImage(logo,-290,-306,1660,1660)
-  const pixels=ctx.getImageData(0,0,size,size).data
-  let centerX=-500,centerY=-500,frame=0
-  const dots=[]
-  for(let x=2;x<size;x+=dotSpacing)for(let y=2;y<size;y+=dotSpacing){
-    const mask=pixels[(y*size+x)*4]/255
-    const fade=Math.max(0,1-Math.hypot(x-512,y-512)/520)
-    const radius=mask>0.4?5.6:fade*2.3
-    if(radius>.3)dots.push([x,y,radius,mask])
-  }
-  const ink=ctx.createLinearGradient(250,90,690,960)
-  ink.addColorStop(0,'#fff');ink.addColorStop(.48,'#d8ceff');ink.addColorStop(1,'#8551ff')
-  function draw(time){
-    ctx.clearRect(0,0,size,size)
-    for(const [x,y,r,mask] of dots){
-      const distanceX=x-centerX,distanceY=y-centerY
-      const distance=Math.sqrt(distanceX*distanceX+distanceY*distanceY)
-      let dotX=x,dotY=y
-      if(distance<waveRadius){
-        const waveStrength=Math.pow(1-distance/waveRadius,2)
-        const angle=Math.atan2(distanceY,distanceX)
-        const waveOffset=Math.sin(distance*.05-time*.005)*waveIntensity*waveStrength
-        dotX+=Math.cos(angle)*waveOffset
-        dotY+=Math.sin(angle)*waveOffset
-      }
-      ctx.fillStyle=mask>.4?ink:'#9384ba'
-      ctx.beginPath();ctx.arc(dotX,dotY,r,0,Math.PI*2);ctx.fill()
+function choose(index){active=index;render()}
+tabs.forEach((tab,i)=>tab.onclick=()=>choose(i))
+$('apply').onclick=()=>{drafts[active].applied=!drafts[active].applied;render()}
+$('edit').onclick=()=>{
+  const draft=drafts[active]
+  if(draft.applied)return choose((active+1)%3)
+  const fields=[]
+  modal('Edit '+['channels','role','embed'][active],[],'Update preview',()=>{
+    draft.name=fields[0].value.trim()
+    if(active!==1)draft.items=fields.slice(1).map(f=>f.value.trim())
+    render()
+  })
+  const labels=[draft.label,...[['Channel 1','Channel 2','Channel 3'],[],['Message']][active]]
+  labels.forEach((label,i)=>{
+    const field=document.createElement(active===2&&i?'textarea':'input')
+    field.value=i?draft.items[i-1]:draft.name
+    field.maxLength=active===2&&i?220:36
+    const wrap=node('label',label,'field')
+    wrap.append(field);$('body').append(wrap);fields.push(field)
+    field.oninput=()=>{
+      if(active===0&&i)field.value=field.value.toLowerCase().replace(/\s/g,'-').replace(/[^a-z0-9-]/g,'')
+      const values=fields.map(x=>x.value.trim())
+      const duplicate=active===0&&new Set(values.slice(1)).size!==3
+      $('confirm').disabled=values.includes('')||duplicate
+      $('confirm').textContent=duplicate?'Channel names must be unique':'Update preview'
     }
-    frame=centerX>=0?requestAnimationFrame(draw):0
-  }
-  canvas.onpointermove=e=>{
-    if(reduced.matches||e.pointerType==='touch')return
-    centerX=e.offsetX*size/canvas.clientWidth;centerY=e.offsetY*size/canvas.clientHeight
-    if(!frame)frame=requestAnimationFrame(draw)
-  }
-  function stop(){centerX=centerY=-500;cancelAnimationFrame(frame);draw(0)}
-  canvas.onpointerleave=stop
-  window.addEventListener('hashchange',stop)
-  stop()
+  })
+  fields[0].focus()
 }
-if(logo.complete&&logo.naturalWidth)initArt()
-else logo.addEventListener('load',initArt)
+$('reset').onclick=()=>{drafts=structuredClone(presets);choose(0)}
+$('reset').click()
