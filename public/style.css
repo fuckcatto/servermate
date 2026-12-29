@@ -48,3 +48,20 @@ dialog{color:#eee;width:min(435px,calc(100% - 32px));background:#151515;border:1
 @media(max-width:350px){#home{padding:36px 17px 20px}.intro h1{font-size:39px}.intro-actions{gap:7px}.intro-actions .button{font-size:12px;padding:0 10px}.intro-actions .hover-button{min-width:114px}.integration{--disc:54px;--mate:90px;--overlap:7px;--gap:8px;height:200px}.integration-captions{font-size:10px}}
 
 @media(min-width:761px) and (max-width:1100px){.integration{--disc:62px;--mate:94px;--overlap:7px;--gap:8px}.integration-captions{font-size:10px}.integration-captions>span:nth-child(2){font-size:12px}}
+
+/* Refined integration: preserve the grouped assistants and central product. */
+.integration{--disc:72px;--mate:100px;--overlap:0px;--gap:clamp(16px,3vw,40px);height:clamp(240px,26vw,350px)}
+.integration::before{background:radial-gradient(ellipse at center,#181818 0%,transparent 67%)}
+.integration-row::before{left:12px;right:12px;height:1px;border:0;border-radius:0;background:#444}
+.integration-row::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:1px;z-index:-1;background:linear-gradient(90deg,transparent,#ddd,transparent) no-repeat;background-size:28% 100%;animation:integration-flow 4s linear infinite}
+@keyframes integration-flow{from{background-position:-40% 0}to{background-position:140% 0}}
+.integration-pair{gap:8px;padding:8px;border:1px solid #303030;border-radius:20px;background:#101010}
+.integration-row,.integration-captions{grid-template-columns:calc(var(--disc)*2 + 26px) var(--mate) var(--disc)}
+.integration-badge{border-radius:15px;border-color:#333;background:#191919;box-shadow:none}
+.mate-badge{border-radius:22px;border-color:#626262;background:#202020;box-shadow:0 8px 28px #0008}
+.integration-captions{margin-top:17px;font-size:12px}
+.integration-captions>span:nth-child(2){font-size:12px}
+@media(max-width:1100px){.integration{--disc:56px;--mate:84px;--gap:16px}}
+@media(max-width:760px){.integration{--disc:52px;--mate:78px;--gap:14px;height:220px}}
+@media(max-width:350px){.integration{--disc:43px;--mate:66px;--gap:10px}.integration-captions{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.integration-row::after{display:none}}
