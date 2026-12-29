@@ -1,134 +1,130 @@
-// The demo applies supported requests to local sandbox data only.
+// The example actions only modify the local sample server.
 const initial = () => ({
-  categories: ['General'],
-  channels: [{name:'general',category:'General'}],
-  roles: [{name:'@everyone',permissions:'Default'}],
-  embeds: []
+  channels: [
+    {name:'welcome',category:'Information'},
+    {name:'rules',category:'Information'},
+    {name:'general',category:'Community'},
+    {name:'off-topic',category:'Community'}
+  ],
+  roles: [{name:'@everyone',permissions:'Default'},{name:'Member',permissions:'Default'}],
+  embed: false,
+  applied: new Set(),
+  selected:'general'
 })
 let state = initial()
-let changes = new Set()
-const normalize = value => value.toLowerCase().replace(/^#/, '').trim().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g,'').slice(0, 40)
-const cleanRole = value => value.trim().replace(/^["']|["']$/g,'').slice(0, 40)
-function newPlan(request) {
-  const after = structuredClone(state)
-  const actions = []
-  const changed = new Set()
-  const addCategory = name => {
-    if (after.categories.some(c => c.toLowerCase() === name.toLowerCase())) return
-    after.categories.push(name)
-    actions.push('Create category ' + name)
-  }
-  const addChannel = (name, category = 'General') => {
-    const slug = normalize(name)
-    if (!slug || after.channels.some(c => c.name === slug)) return
-    addCategory(category)
-    after.channels.push({name:slug, category})
-    actions.push('Create #' + slug + ' in ' + category)
-    changed.add('channel:' + slug)
-  }
-  const addRole = (name, permissions = 'Default') => {
-    const role = cleanRole(name)
-    if (!role || role.startsWith('@') || after.roles.some(r => r.name.toLowerCase() === role.toLowerCase())) return
-    after.roles.push({name:role,permissions})
-    actions.push('Create role ' + role)
-    changed.add('role:'+role)
-  }
-  const addEmbed = (channel, message) => {
-    if (!after.channels.some(c => c.name === channel)) addChannel(channel,'Welcome')
-    const title = 'Welcome to Northstar!'
-    const text = (message?.trim() || 'Glad you’re here! Introduce yourself in #general and enjoy the community.').slice(0,200)
-    if (after.embeds.some(e => e.channel === channel && e.title === title && e.text === text)) return
-    after.embeds.push({channel,title,text})
-    actions.push('Post welcome embed in #' + channel)
-    changed.add('embed:' + channel)
-  }
-  const input = request.trim().replace(/[.!?]+$/,'')
-  if (/^(?:build|make|create|set up|setup) (?:me )?(?:a |an |my )?(?:gaming|game) server$/i.test(input)) {
-    addChannel('welcome','Welcome')
-    addChannel('rules','Welcome')
-    addChannel('looking-for-group','Gaming')
-    addChannel('game-chat','Gaming')
-    addChannel('clips','Gaming')
-    addRole('Moderator','Manage messages')
-    addRole('Gamer')
-    addEmbed('welcome')
-  } else if (/^(?:build|make|create|set up|setup) (?:me )?(?:a |an |my )?community server$/i.test(input)) {
-    addChannel('welcome','Welcome');addChannel('rules','Welcome');addChannel('announcements','Welcome')
-    addChannel('introductions','General');addChannel('events','General')
-    addRole('Moderator','Manage messages');addRole('Member');addEmbed('welcome')
-  } else {
-    let match
-    if ((match = input.match(/^(?:add|create|make) (?:a )?(?:text )?channel(?: named| called)?\s+[#"'“”]?([a-z0-9_-][a-z0-9 _-]{0,39})["'“”]?$/i))) {
-      addChannel(match[1])
-    } else if ((match = input.match(/^(?:add|create|make)\s+#([a-z0-9_-]{1,40})$/i))) {
-      addChannel(match[1])
-    } else if ((match = input.match(/^(?:add|create|make) (?:a )?role(?: named| called)?\s+["'“”]?([a-z0-9][a-z0-9 _-]{0,39})["'“”]?$/i))) {
-      addRole(match[1])
-    } else if ((match = input.match(/^(?:post|send|create) (?:a )?(?:welcome )?embed(?: in\s+#?([a-z0-9_-]{1,40}))?(?:\s+(?:saying|with text)\s+(.{1,200}))?$/i))) {
-      addEmbed(normalize(match[1] || 'welcome'), match[2])
-    } else {
-      return null
-    }
-  }
-  return {after, actions, changed}
+const descriptions = {
+  welcome: 'Introduce yourself and meet the community.',
+  rules: 'Please respect other members and keep discussions in the appropriate channels.',
+  general: 'This is where the community hangs out.',
+  'off-topic': 'For everything that doesn’t fit in general.',
+  'looking-for-group': 'Find people to play with.',
+  'game-chat': 'Talk about the games you’re playing.',
+  clips: 'Share highlights and funny moments.'
 }
-
+function showView(name) {
+  state.selected = name
+  renderServer()
+}
 function renderServer() {
   const display = $('server-display')
   display.replaceChildren()
-  for (const name of state.categories) {
-    const entries = state.channels.filter(c => c.category === name)
-    if (!entries.length) continue
-    const group = element('div','','simple-group')
-    group.append(element('span',name,'simple-label'))
-    const children=element('div','','simple-items')
-    for (const channel of entries) {
-      const item = element('span','# ' + channel.name, 'channel-item' + (changes.has('channel:'+channel.name)?' new':''))
-      children.append(item)
+  const sidebar = element('aside', '', 'channels-sidebar')
+  sidebar.setAttribute('aria-label','Server channels')
+  for (const name of [...new Set(state.channels.map(c=>c.category))]) {
+    const group = element('div','','channel-group')
+    group.append(element('span',name,'channel-category'))
+    state.channels.filter(c=>c.category===name).forEach(c=>{
+      const channel=element('button','','channel-nav'+(state.selected===c.name?' active':''))
+      channel.type='button'
+      channel.append(element('span','#','channel-symbol'), element('span',c.name))
+      if(state.selected===c.name) channel.setAttribute('aria-current','true')
+      channel.onclick=()=>showView(c.name)
+      group.append(channel)
+    })
+    sidebar.append(group)
+  }
+  const roleButton=element('button','Roles','channel-nav role-nav'+(state.selected==='roles'?' active':''))
+  roleButton.prepend(element('span','◉','channel-symbol'))
+  if(state.selected==='roles') roleButton.setAttribute('aria-current','true')
+  roleButton.onclick=()=>showView('roles')
+  sidebar.append(roleButton)
+  const content=element('div','','channel-content')
+  const header=element('div','','channel-header')
+  header.append(element('span',state.selected==='roles'?'◉':'#','channel-symbol'),element('strong',state.selected==='roles'?'Roles':state.selected))
+  content.append(header)
+  const body=element('div','','channel-body')
+  if(state.selected==='roles') {
+    const table=element('div','','role-list')
+    for(const r of [...state.roles].reverse()) {
+      const item=element('div','','role-row')
+      item.append(element('span','','role-dot'+(r.name==='Moderator'?' mod':'')),element('strong',r.name),element('small',r.permissions))
+      table.append(item)
     }
-    group.append(children)
-    display.append(group)
+    body.append(table)
+  } else {
+    const intro=element('div','','channel-intro')
+    intro.append(element('strong','Welcome to #'+state.selected),element('p',descriptions[state.selected]||''))
+    body.append(intro)
+    if(state.selected==='general') {
+      const msg=element('div','','demo-message')
+      const avatar=element('span','J','message-avatar user-avatar')
+      const text=element('div','','message-copy')
+      const sender=element('div','','message-sender')
+      sender.append(element('strong','Jamie'),element('small','10:24 AM'))
+      text.append(sender,element('p','Hey everyone! 👋'))
+      msg.append(avatar,text)
+      body.append(msg)
+    }
+    if(state.selected==='welcome'&&state.embed) {
+      const msg=element('div','','demo-message')
+      const avatar=element('span','','message-avatar bot-avatar')
+      const logo=element('img');logo.src='penguin.png';logo.alt='';avatar.append(logo)
+      const text=element('div','','message-copy')
+      const sender=element('div','','message-sender')
+      sender.append(element('strong','Servermate'),element('small','APP','app-tag'))
+      const embed=element('div','','welcome-embed')
+      embed.append(element('strong','Welcome to Northstar!'),element('p','Glad you’re here. Read #rules, say hello in #general, and make yourself at home.'))
+      text.append(sender,embed)
+      msg.append(avatar,text)
+      body.append(msg)
+    }
   }
-  const roles = state.roles.filter(r=>r.name!=='@everyone')
-  if (roles.length) {
-    const group = element('div','','simple-group')
-    group.append(element('span','Roles','simple-label'))
-    const children = element('div','','simple-items')
-    roles.forEach(r=>children.append(element('span','@' + r.name,'role-item' + (changes.has('role:'+r.name)?' new':''))))
-    group.append(children);display.append(group)
-  }
-  for (const message of state.embeds) {
-    const group = element('div','','simple-group')
-    group.append(element('span','Embed · #' + message.channel,'simple-label'))
-    const embed = element('div','','simple-embed' + (changes.has('embed:'+message.channel)?' new':''))
-    embed.append(element('strong',message.title),element('p',message.text))
-    group.append(embed);display.append(group)
-  }
+  content.append(body)
+  display.append(sidebar, content)
+  document.querySelectorAll('[data-example]').forEach(btn=>{
+    btn.disabled=state.applied.has(btn.dataset.example)
+    btn.setAttribute('aria-pressed',String(btn.disabled))
+  })
 }
-function run(value) {
-  const text=value.trim()
-  if(!text) return
-  const plan = newPlan(text)
-  if(!plan) {
-    $('server-summary').textContent='Try a gaming or community server, a new channel or role, or a welcome embed.'
-    return
+function applyExample(example) {
+  if(state.applied.has(example)) return
+  let message
+  switch(example) {
+    case 'channels':
+      state.channels.push(...['looking-for-group','game-chat','clips'].map(name=>({name,category:'Gaming'})))
+      state.selected='looking-for-group'
+      message='Created 3 channels in Gaming.'
+      break
+    case 'role':
+      state.roles.push({name:'Moderator',permissions:'Manage messages'})
+      state.selected='roles'
+      message='Created the Moderator role.'
+      break
+    case 'embed':
+      state.embed=true
+      state.selected='welcome'
+      message='Posted a welcome embed in #welcome.'
+      break
+    default: return
   }
-  if(!plan.actions.length) {
-    $('server-summary').textContent='Already exists. No changes made.'
-    return
-  }
-  state=plan.after
-  changes=plan.changed
+  state.applied.add(example)
   renderServer()
-  $('server-summary').textContent='✓ '+plan.actions.length+(plan.actions.length===1?' change made.':' changes made.')
-  $('prompt').value=''
-  $('send').disabled=true
+  $('server-summary').textContent='✓ '+message
 }
-$('composer').addEventListener('submit',e=>{e.preventDefault();run($('prompt').value)})
-$('prompt').addEventListener('input',()=>{$('send').disabled=!$('prompt').value.trim()})
+document.querySelectorAll('[data-example]').forEach(btn=>btn.onclick=()=>applyExample(btn.dataset.example))
 $('reset').onclick=()=>{
-  state=initial();changes=new Set();renderServer()
-  $('prompt').value='Build a gaming server';$('send').disabled=false
+  state=initial()
+  renderServer()
   $('server-summary').textContent=''
 }
 renderServer()

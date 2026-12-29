@@ -49,7 +49,6 @@ async function copy(server, button) {
 function renderServers() {
   const query = $('server-search').value.trim().toLowerCase()
   const matches = servers.filter(s => s.name.toLowerCase().includes(query))
-  $('server-count').textContent = matches.length + (matches.length === 1 ? ' server' : ' servers')
   $('rows').replaceChildren(...matches.map(server => {
     const card = element('article', '', 'server-card' + (server.installed ? ' installed' : ''))
     const avatar = element('span', server.icon, 'avatar ' + server.theme)

@@ -17,25 +17,31 @@
 <main>
 <section id="home">
 <div class="intro">
+<div class="integration" aria-label="ChatGPT connects to Discord through Servermate">
+<div class="integration-node"><span class="integration-tile"><img src="openai.svg" alt=""></span><span>ChatGPT</span></div>
+<span class="connector" aria-hidden="true"></span>
+<div class="integration-node home-mate"><span class="mark"><img src="penguin.png" alt=""></span><span>Servermate</span></div>
+<span class="connector" aria-hidden="true"></span>
+<div class="integration-node"><span class="integration-tile"><img src="discord.svg" alt=""></span><span>Discord</span></div>
+</div>
 <h1 tabindex="-1">Manage Discord<br>with ChatGPT.</h1>
 <p>Make channels, roles and embeds with a prompt.</p>
-<div class="intro-actions"><a class="button primary" href="#connect"><img class="logo-icon dark-logo" src="discord.svg" alt=""> Connect Discord</a><a class="demo-link" href="#demo">Try the demo</a></div>
+<div class="intro-actions"><a class="button primary" href="#connect"><img class="logo-icon dark-logo" src="discord.svg" alt=""> Connect Discord</a><a class="button secondary" href="#demo">Try the demo <span aria-hidden="true">↗</span></a></div>
 </div>
 </section>
 <section id="demo" hidden>
 <div class="simple-demo">
-<h1 tabindex="-1">Try Servermate.</h1>
-<p>Type a request to change this sample server.</p>
-<form id="composer" aria-label="Demo request">
-<input id="prompt" type="text" maxlength="240" value="Build a gaming server" placeholder="Enter another request…" aria-label="Request" autocomplete="off">
-<button id="send" type="submit" class="button primary">Send</button>
-</form>
-<div id="server-summary" role="status" aria-live="polite"></div>
+<div class="demo-title"><h1 tabindex="-1">Demo</h1><span class="sample-label">Sample server</span></div>
+<div class="demo-actions" aria-label="Example actions">
+<button class="button secondary" data-example="channels"><span class="action-icon">#</span> Create channels</button>
+<button class="button secondary" data-example="role"><span class="action-icon">+</span> Create role</button>
+<button class="button secondary" data-example="embed"><span class="action-icon">▤</span> Post embed</button>
+</div>
 <div class="demo-server">
-<div class="demo-server-head"><span class="avatar north" aria-hidden="true">N</span><div><strong>Northstar</strong><small>Sample server</small></div><button id="reset">Reset</button></div>
+<div class="demo-server-head"><span class="avatar north" aria-hidden="true">N</span><strong>Northstar</strong><button id="reset">Reset demo</button></div>
 <div id="server-display"></div>
 </div>
-<p class="demo-note">Local demo · Try “Create channel art” or “Create role DJ”.</p>
+<div id="server-summary" role="status" aria-live="polite"></div>
 </div>
 </section>
 <section id="connect" class="connect-page" hidden>
@@ -46,10 +52,10 @@
 <small class="disclaimer">Preview only. Discord sign-in is unavailable.</small>
 </section>
 <section id="servers" class="workspace" hidden>
-<div class="page-top"><div><h1 tabindex="-1">Your servers</h1><p>Choose a server where you have administrator access.</p></div><span class="sample-label">Preview · sample servers</span></div>
-<div class="servers-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input id="server-search" type="search" placeholder="Search servers" aria-label="Search servers"></label><span id="server-count"></span></div>
+<div class="page-top"><h1 tabindex="-1">Your servers</h1><span class="sample-label">Sample servers</span></div>
+<div class="servers-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input id="server-search" type="search" placeholder="Search servers" aria-label="Search servers"></label></div>
 <div id="rows" class="servers-grid"></div>
-<div class="servers-footer"><span id="notice" role="status">Sample servers only. Changes stay in this tab.</span></div>
+<div class="servers-footer"><span id="notice" role="status"></span></div>
 </section>
 </main>
 <footer><button data-guide>How it works</button><button id="privacy">Privacy</button></footer>
