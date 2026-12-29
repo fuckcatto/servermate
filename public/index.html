@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050506">
+<title>Servermate — Your server. Your AI.</title>
+<link rel="icon" href="penguin.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script><script defer src="demo.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="#home"><span class="mark"><img src="penguin.png" alt=""></span>Servermate</a>
+<nav><button data-guide>How it works</button><a href="#servers">Your servers</a></nav>
+<a class="pill ghost" href="#connect">Connect Discord</a>
+</header>
+<main>
+<section id="home"><div class="pitch">
+<h1 tabindex="-1">Your server. <em>Your AI.</em></h1>
+<p>Manage your Discord server from ChatGPT. Create channels, organize roles, and publish embeds in plain English.</p>
+<div class="actions"><a class="pill primary" href="#connect">Get started</a><a class="pill ghost" href="#demo">Try the demo</a></div></div><canvas id="art" aria-label="Servermate penguin"></canvas>
+</section>
+<section id="demo" class="sheet" hidden><div class="heading"><h1 tabindex="-1">Northstar</h1><span class="tag">Local demo</span><button id="reset">Reset</button></div><div id="tree"></div><p role="status" id="feedback">Pick an example or type “Add channel music”.</p><div class="choices"><button>Add channel</button><button>Add role</button><button>Post embed</button></div><form id="composer"><textarea aria-label="Demo prompt" maxlength="160" rows="1" placeholder="Create a channel called highlights"></textarea><button type="submit" aria-label="Run example">Run</button></form></section>
+<section id="connect" hidden class="sheet">
+<h1 tabindex="-1">Connect Discord</h1>
+<p>Servermate will use your Discord profile and server list to find servers you own or administer.</p>
+<label><input type="checkbox" id="join"><span>Join the Servermate community <small>Optional. Allows Servermate to add you to its official Discord server when you link.</small></span></label>
+<button class="pill primary full" id="continue">Preview your servers</button>
+<small class="note">Preview only. Discord sign-in is unavailable. No account will be linked or joined.</small>
+</section>
+<section id="servers" hidden class="sheet">
+<div class="heading"><h1 tabindex="-1">Your servers</h1><span class="tag">Demo</span></div>
+<div id="rows"></div>
+<small class="note" id="notice" role="status">Sample servers only. Changes stay in this tab.</small>
+</section>
+</main>
+<footer><button data-guide>How it works</button><button id="privacy">Privacy</button></footer>
+<dialog aria-labelledby="title"><button id="close" aria-label="Close">×</button><h2 id="title"></h2><div id="body"></div><button id="confirm" class="pill primary full"></button></dialog>
+</body></html>
