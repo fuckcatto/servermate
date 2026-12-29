@@ -1,12 +1,12 @@
 const $ = id => document.getElementById(id)
 const servers = [
-  {name:'Northstar', id:'100000000000000001', installed:true},
-  {name:'Studio 404', id:'100000000000000002', installed:false},
-  {name:'Evergreen', id:'100000000000000003', installed:false}
+  {name:'Northstar', id:'100000000000000001', icon:'N', theme:'north', installed:true},
+  {name:'Studio 404', id:'100000000000000002', icon:'404', theme:'studio', installed:false},
+  {name:'Evergreen', id:'100000000000000003', icon:'E', theme:'evergreen', installed:false},
+  {name:'The Arcade', id:'100000000000000004', icon:'A', theme:'arcade', installed:true}
 ]
 const dialog = document.querySelector('dialog')
 function modal(title, paragraphs, action, callback) {
-  $("confirm").disabled=false
   $('title').textContent = title
   $('body').replaceChildren(...paragraphs.map(text => {
     const p = document.createElement('p')
@@ -20,18 +20,21 @@ function modal(title, paragraphs, action, callback) {
 $('close').onclick = () => dialog.close()
 document.querySelectorAll('[data-guide]').forEach(button => button.onclick = () =>
   modal('How it works', [
-    'Link Discord to see servers you own or administer.',
-    'Add Servermate to a server, then copy its ID into ChatGPT with the Servermate plugin enabled.',
-    'Ask ChatGPT to create channels, roles or embeds. Servermate carries out approved changes. The demo uses a sample server.'
+    'Link Discord to find servers you own or administer.',
+    'Add Servermate to your server, then copy its ID into ChatGPT with the Servermate plugin enabled.',
+    'Ask ChatGPT to make a change. Review the proposed actions and approve them.'
   ], 'Try the demo', () => location.hash = 'demo'))
-$('privacy').onclick = () => modal('Privacy', [
-  'This demo runs in your browser. It does not send data to Discord or store your selections after a reload.',
-  'Copy ID writes a sample server ID to your clipboard when you choose it.'
-], 'Close')
+$('privacy').onclick = () => modal('Privacy', ['This preview runs locally in your browser. It does not send information to Discord or an AI service. Your demo state resets on reload.', 'Copy ID copies a sample ID to your clipboard only when you choose it.'], 'Close')
 $('continue').onclick = () => {
   const show = () => location.hash = 'servers'
-  if ($('join').checked) modal('Community membership', ['In the live flow, Discord will ask for permission to add you to the official Servermate community. This preview joins nothing.'], 'View sample servers', show)
+  if ($('join').checked) modal('Community membership', ['In the live flow, Discord will request permission to add you to the official Servermate community. This preview joins nothing.'], 'View sample servers', show)
   else show()
+}
+function element(tag, text = '', className = '') {
+  const e = document.createElement(tag)
+  e.textContent = text
+  e.className = className
+  return e
 }
 async function copy(server, button) {
   try {
@@ -44,34 +47,44 @@ async function copy(server, button) {
   }
 }
 function renderServers() {
-  $('rows').replaceChildren(...servers.map(server => {
-    const row = document.createElement('div')
-    row.className = 'row'
-    row.innerHTML = '<span class="avatar" aria-hidden="true"></span><div class="details"><strong></strong><small></small></div><button class="pill"></button>'
-    row.querySelector('.avatar').textContent = server.name[0]
-    row.querySelector('strong').textContent = server.name
-    row.querySelector('small').textContent = server.installed ? 'Servermate is in!' : 'Servermate isn’t installed'
-    const button = row.querySelector('button')
-    button.textContent = server.installed ? 'Copy ID' : 'Add Bot'
+  const query = $('server-search').value.trim().toLowerCase()
+  const matches = servers.filter(s => s.name.toLowerCase().includes(query))
+  $('server-count').textContent = matches.length + (matches.length === 1 ? ' server' : ' servers')
+  $('rows').replaceChildren(...matches.map(server => {
+    const card = element('article', '', 'server-card' + (server.installed ? ' installed' : ''))
+    const avatar = element('span', server.icon, 'avatar ' + server.theme)
+    avatar.setAttribute('aria-hidden','true')
+    const info = element('div', '', 'server-info')
+    const status = element('small', server.installed ? 'Servermate is in!' : 'Servermate isn’t installed')
+    status.prepend(element('span', '', 'status-dot'))
+    info.append(element('strong', server.name), status)
+    const button = element('button', server.installed ? 'Copy ID' : 'Add Bot', 'button ' + (server.installed ? 'secondary' : 'primary'))
     button.setAttribute('aria-label', button.textContent + ' · ' + server.name)
-    button.classList.add(server.installed ? 'ghost' : 'primary')
     button.onclick = () => server.installed ? copy(server, button) :
       modal('Add to ' + server.name + '?', ['This simulates installation on a sample server. No Discord permissions are requested.'], 'Simulate install', () => {
         server.installed = true
         renderServers()
         $('notice').textContent = 'Demo installation complete for ' + server.name + '.'
-        $('rows').children[servers.indexOf(server)].querySelector('button').focus()
+        const target = [...$('rows').querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Copy ID · ' + server.name)
+        target?.focus()
       })
-    return row
+    card.append(avatar, info, button)
+    return card
   }))
+  if (!matches.length) $('rows').append(element('div','No servers match your search.','empty-search'))
 }
+$('server-search').addEventListener('input', renderServers)
 function route() {
-  const target = ['servers','connect','demo'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
-  document.querySelectorAll('main section').forEach(section => section.hidden = section.id !== target)
-  document.body.classList.toggle('inner', target !== 'home')
-  $(target).querySelector('h1').focus({preventScroll:true})
-  document.body.classList.toggle('demonstrating', target === 'demo')
-  window.scrollTo(0,0)
+  const hash = location.hash.slice(1)
+  const target = ['servers','connect','demo'].includes(hash) ? hash : 'home'
+  document.querySelectorAll('main>section').forEach(section => section.hidden = section.id !== target)
+  document.querySelectorAll('[data-route]').forEach(a => {
+    if (a.dataset.route === target) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  })
+  document.body.dataset.page = target
+  $(target).querySelector('h1').focus({preventScroll: true})
+  window.scrollTo(0, 0)
 }
 renderServers()
 window.addEventListener('hashchange',route)

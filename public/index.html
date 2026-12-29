@@ -1,64 +1,83 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050506">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
 <title>Servermate — Your server. Your AI.</title>
-<link rel="icon" href="penguin.png">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="Connect Discord to your AI assistant and manage your server with a prompt.">
+<link rel="icon" href="penguin.png"><link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script><script defer src="demo.js"></script>
 </head>
 <body>
-<header>
+<header class="site-header">
 <a class="brand" href="#home"><span class="mark"><img src="penguin.png" alt=""></span>Servermate</a>
-<nav aria-label="Main"><button data-guide>How it works</button><a href="#servers">Your servers</a></nav>
-<a class="pill ghost header-connect" href="#connect">Connect Discord <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main navigation"><a data-route="home" href="#home">Home</a><a data-route="demo" href="#demo">Demo</a><a data-route="servers" href="#servers">Your servers</a></nav>
+<a class="button header-action" href="#connect"><img class="logo-icon" src="discord.svg" alt=""> <span>Connect Discord</span></a>
 </header>
 <main>
 <section id="home">
-<h1 tabindex="-1">Your server. <em>Your AI.</em></h1>
-<p>Manage your Discord server from ChatGPT.<br class="wide"> Create channels, roles, and embeds with a prompt.</p>
-<div class="actions"><a class="pill primary" href="#connect">Connect Discord <span aria-hidden="true">↗</span></a><a class="pill ghost" href="#demo"><span class="play" aria-hidden="true">▶</span> Try the demo</a></div>
+<div class="hero">
+<div class="hero-text">
+<h1 tabindex="-1">Your server.<br> <span>Your AI.</span></h1>
+<p>Give ChatGPT the ability to build and manage your Discord server. Set up channels, roles, and embeds in one conversation.</p>
+<div class="actions"><a class="button primary" href="#connect">Connect Discord <span aria-hidden="true">↗</span></a><a class="button secondary" href="#demo">Try the demo</a></div>
+</div>
+<div class="connection" aria-label="How Servermate connects ChatGPT with Discord">
+<div class="connection-inner">
+<div class="connection-item"><div class="service-icon"><img src="openai.svg" alt=""></div><div><strong>ChatGPT</strong><span>Describe what you want</span></div></div>
+<div class="connection-line"><div></div><span>Request</span></div>
+<div class="connection-item main-node"><div class="service-icon"><span class="mark"><img src="penguin.png" alt=""></span></div><div><strong>Servermate</strong><span>Performs the changes</span></div></div>
+<div class="connection-line"><div></div><span>Discord API</span></div>
+<div class="connection-item"><div class="service-icon"><img src="discord.svg" alt=""></div><div><strong>Your Discord server</strong><span>Channels, roles, messages</span></div></div>
+</div>
+
+</div>
+</div>
+<div class="home-bottom"><span>For Discord server owners and administrators.</span></div>
 </section>
-<section id="demo" hidden>
-<div class="demo-heading">
-<div><a class="back" href="#home">← Home</a><h1 tabindex="-1">From prompt to server.</h1><p>Pick an example and watch it change a sample Discord server.</p></div>
-<button id="reset">↺ Reset</button>
+<section id="demo" class="workspace" hidden>
+<div class="page-top demo-top"><div><h1 tabindex="-1">Try Servermate</h1><p>Send a request, review the changes, and apply them to a sandbox server.</p></div><button class="button secondary" id="reset">Reset demo</button></div>
+<div class="playground">
+<div class="chat-pane">
+<div class="pane-header"><span class="mark"><img src="penguin.png" alt=""></span><div><strong>Servermate playground</strong><small>Local command simulation</small></div></div>
+<div id="conversation" class="conversation" role="log" aria-live="polite"></div>
+<div class="composer-wrap">
+<div class="suggestions" aria-label="Example requests">
+<button data-prompt="Build a gaming server">Build a gaming server</button>
+<button data-prompt="Create channel clips">Create a channel</button>
+<button data-prompt="Create role Event Host">Create a role</button>
+<button data-prompt="Post a welcome embed in #welcome">Post an embed</button>
 </div>
-<div class="demo-grid">
-<div class="demo-panel">
-<div class="panel-head"><span class="panel-icon" aria-hidden="true">AI</span><div><strong>ChatGPT</strong><small>Example conversation</small></div></div>
-<div class="example-area">
-<div class="tabs" role="group" aria-label="Choose an example"><button data-example="0">Channels</button><button data-example="1">Roles</button><button data-example="2">Embeds</button></div>
-<div class="message-label">You</div><blockquote id="request"></blockquote>
-<div id="answer" role="status">
-<div class="message-label">Servermate</div><p id="result"></p>
-</div>
-<div class="demo-actions"><button class="primary pill" id="run">Run example <span aria-hidden="true">→</span></button><button id="undo" hidden>Undo</button></div>
-</div>
-</div>
-<div class="demo-panel">
-<div class="panel-head"><span class="server-icon" aria-hidden="true">N</span><div><strong>Northstar</strong><small>Sample Discord server</small></div><span id="server-state">Before</span></div>
-<div class="server-content" id="preview" aria-live="polite"></div>
-<div class="server-footer" id="summary">Waiting for your request</div>
+<form id="composer" aria-label="Send a demo request">
+<textarea id="prompt" rows="2" maxlength="240" placeholder="Ask Servermate to change the server…" aria-label="Request"></textarea>
+<div class="composer-bar"><small>Enter to send · Shift + Enter for new line</small><button id="send" type="submit" class="send-button" aria-label="Send request">↑</button></div>
+</form>
 </div>
 </div>
-<div class="demo-footer"><small>Interactive simulation. No Discord account or real server is affected.</small><a href="#connect" class="pill ghost">Connect Discord ↗</a></div>
+<div class="server-pane">
+<div class="pane-header"><span class="server-icon sample-icon">N</span><div><strong>Northstar</strong><small>Sandbox server</small></div><span class="sandbox-status" id="server-status">Ready</span></div>
+<div class="server-toolbar"><div class="view-tabs" role="group" aria-label="Server view"><button data-view="channels" aria-pressed="true">Channels</button><button data-view="roles" aria-pressed="false">Roles <span id="role-count">0</span></button></div><button id="undo" class="text-button" disabled>↶ Undo last change</button></div>
+<div id="server-display" class="server-display"></div>
+<div id="server-summary" role="status" class="server-summary">No changes yet.</div>
+</div>
+</div>
+<small class="disclaimer">This demo is a local sandbox. No Discord account is connected and no requests are sent to an AI model or Discord.</small>
 </section>
-<section id="connect" hidden class="sheet">
-<h1 tabindex="-1">Connect Discord</h1>
-<p>Servermate will use your Discord profile and server list to find servers you own or administer.</p>
-<label><input type="checkbox" id="join"><span>Join the Servermate community <small>Optional. Allows Servermate to add you to its official Discord server when you link.</small></span></label>
-<button class="pill primary full" id="continue">Preview your servers</button>
-<small class="note">Preview only. Discord sign-in is unavailable. No account will be linked and no server will be joined.</small>
+<section id="connect" class="connect-page" hidden>
+<div class="connect-brand"><img class="connect-logo" src="discord.svg" alt=""><span class="link-dots">·······</span><span class="mark"><img src="penguin.png" alt=""></span></div>
+<h1 tabindex="-1">Connect Discord.</h1><p>Link your account to find the servers where you can install Servermate.</p>
+<div class="permissions"><div><span class="check">✓</span><div><strong>Identify your account</strong><small>Read your Discord profile.</small></div></div><div><span class="check">✓</span><div><strong>Find your servers</strong><small>Show servers you own or administer.</small></div></div><label for="join"><input type="checkbox" id="join"><span><strong>Join the Servermate community</strong><small>Optional. Allow Servermate to join its official server for you.</small></span></label></div>
+<button class="button primary full" id="continue"><img class="logo-icon dark-logo" src="discord.svg" alt=""> Preview your servers</button>
+<small class="disclaimer">Preview only. Discord sign-in is unavailable.</small>
 </section>
-<section id="servers" hidden class="sheet">
-<div class="heading"><h1 tabindex="-1">Your servers</h1><span class="tag">Preview</span></div>
-<div id="rows"></div>
-<small class="note" id="notice" role="status">Sample servers only. Changes stay in this tab.</small><a class="setup-link" href="#demo">See what Servermate can do →</a>
+<section id="servers" class="workspace" hidden>
+<div class="page-top"><div><h1 tabindex="-1">Your servers</h1><p>Choose a server where you have administrator access.</p></div><span class="sample-label">Preview · sample servers</span></div>
+<div class="servers-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input id="server-search" type="search" placeholder="Search servers" aria-label="Search servers"></label><div><span id="server-count"></span><a href="#connect" class="button secondary small-button">Connect Discord</a></div></div>
+<div id="rows" class="servers-grid"></div>
+<div class="servers-footer"><span id="notice" role="status">Sample servers only. Changes stay in this tab.</span><a href="#demo">Try the interactive demo ↗</a></div>
 </section>
 </main>
-<footer><button data-guide>How it works</button><button id="privacy">Privacy</button></footer>
-<dialog aria-labelledby="title"><button id="close" aria-label="Close">×</button><h2 id="title"></h2><div id="body"></div><button id="confirm" class="pill primary full"></button></dialog>
-</body></html>
+<footer><span>Servermate</span><button data-guide>How it works</button><button id="privacy">Privacy</button></footer>
+<dialog aria-labelledby="title"><button id="close" aria-label="Close">×</button><h2 id="title"></h2><div id="body"></div><button id="confirm" class="button primary full"></button></dialog>
+</body>
+</html>
