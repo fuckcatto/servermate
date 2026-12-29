@@ -6,9 +6,9 @@ Run locally with `python3 -m http.server 8080 --directory public`.
 
 ## Preview
 
-The homepage illustrates the planned connection. The Your Servers view uses sample servers with a searchable, responsive two-column grid, a clipboard action, and simulated bot installation. The interactive playground is a deterministic local sandbox, not a live AI model or Discord integration. It supports gaming/community setups, creating channels/roles, and posting welcome embeds. Each request proposes changes; approval applies them to persistent in-page state. Undo and reset are local.
+The homepage provides a minimal path to Discord linking. The Your Servers view uses sample servers with a searchable, responsive two-column grid, a clipboard action, and simulated bot installation. The interactive playground is a deterministic local sandbox, not a live AI model or Discord integration. It supports gaming/community setups, creating channels/roles, and posting welcome embeds. Submitting a supported request immediately applies it to in-page sandbox state. Reset clears it. No live server is affected.
 
-Brand marks for Discord and OpenAI are sourced from 21st.dev's logo library. The composer interaction was adapted from 21st.dev's AI Prompt Input Box (43111) using native HTML, CSS, and JavaScript.
+The Discord mark is sourced from 21st.dev's logo library. The frontend requires no runtime framework or external services.
 
 ## Integration boundary
 

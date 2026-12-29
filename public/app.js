@@ -22,7 +22,7 @@ document.querySelectorAll('[data-guide]').forEach(button => button.onclick = () 
   modal('How it works', [
     'Link Discord to find servers you own or administer.',
     'Add Servermate to your server, then copy its ID into ChatGPT with the Servermate plugin enabled.',
-    'Ask ChatGPT to make a change. Review the proposed actions and approve them.'
+    'Ask ChatGPT to make a change. The local demo shows the result using sample data.'
   ], 'Try the demo', () => location.hash = 'demo'))
 $('privacy').onclick = () => modal('Privacy', ['This preview runs locally in your browser. It does not send information to Discord or an AI service. Your demo state resets on reload.', 'Copy ID copies a sample ID to your clipboard only when you choose it.'], 'Close')
 $('continue').onclick = () => {
