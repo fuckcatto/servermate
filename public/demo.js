@@ -24,6 +24,10 @@ const descriptions = {
 function showView(name) {
   state.selected = name
   renderServer()
+  displaySelectedChannel()
+}
+function displaySelectedChannel() {
+  document.querySelector('.channel-nav.active')?.focus({preventScroll:true})
 }
 function renderServer() {
   const display = $('server-display')
@@ -62,9 +66,6 @@ function renderServer() {
     }
     body.append(table)
   } else {
-    const intro=element('div','','channel-intro')
-    intro.append(element('strong','Welcome to #'+state.selected),element('p',descriptions[state.selected]||''))
-    body.append(intro)
     if(state.selected==='general') {
       const msg=element('div','','demo-message')
       const avatar=element('span','J','message-avatar user-avatar')
@@ -75,7 +76,7 @@ function renderServer() {
       msg.append(avatar,text)
       body.append(msg)
     }
-    if(state.selected==='welcome'&&state.embed) {
+    else if(state.selected==='welcome'&&state.embed) {
       const msg=element('div','','demo-message')
       const avatar=element('span','','message-avatar bot-avatar')
       const logo=element('img');logo.src='penguin.png';logo.alt='';avatar.append(logo)
@@ -87,6 +88,10 @@ function renderServer() {
       text.append(sender,embed)
       msg.append(avatar,text)
       body.append(msg)
+    } else {
+      const empty=element('div','','channel-empty')
+      empty.append(element('p',state.selected==='rules'?descriptions.rules:'No messages yet.'))
+      body.append(empty)
     }
   }
   content.append(body)
