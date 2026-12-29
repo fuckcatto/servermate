@@ -12,4 +12,4 @@ The sample servers and installation flow are local demo data. Copy ID uses the c
 
 Before enabling live use, implement Discord OAuth, session validation, installation checks, and fresh guild authorization in a server-side Worker. The optional community join must require separate consent. Keep all tokens outside the public directory and Git history.
 
-The interactive demo offers editable channels, roles and embeds. Changes can be previewed, applied locally, and undone. The segmented switch draws on Animated Tabs (21st.dev component 2925), implemented with native CSS and JavaScript.
+The demo displays three clearly labeled sample prompts and applies each action to the corresponding local server view. Channels, roles and embeds can be applied, undone or reset. The original polar landscape and monochrome palette are retained.

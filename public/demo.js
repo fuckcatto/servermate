@@ -1,79 +1,92 @@
-// Local change previews. Switching examples keeps each independent draft.
-const presets = [
-  {label:'Category',name:'Game night',items:['team-finder','match-chat','highlights']},
-  {label:'Role',name:'Event host',items:['Create events','Send messages','Embed links']},
-  {label:'Title',name:'Welcome to Northstar!',items:['Grab a role, introduce yourself in #general, and join us for game night on Friday.']}
-]
-let drafts, active=0
-const tabs=[...document.querySelectorAll('.tabs button')]
-function node(tag,text,cls=''){
-  const el=document.createElement(tag)
-  el.className=cls
-  el.textContent=text
-  return el
-}
-function render(){
-  const {name,items,applied}=drafts[active]
-  const prompts=[
-    'Create a “'+name+'” category with '+items.map(x=>'#'+x).join(', ')+'.',
-    'Create the “'+name+'” role that can host events and post announcements.',
-    'Post a welcome embed titled “'+name+'” in #welcome.'
-  ]
-  $('request').textContent=prompts[active]
-  $('summary').textContent=applied?'Applied to demo':['1 category · 3 channels','1 role · 3 permissions','1 embed · #welcome'][active]
-  const preview=$('preview')
-  preview.classList.toggle('done',!!applied)
-  preview.replaceChildren()
-  const title=node('div','Northstar','server')
-  title.prepend(node('span','N','north'))
-  title.append(node('small',applied?'Updated':'Preview'))
-  preview.append(title)
-  const body=node('div','','content')
-  if(active===0){
-    body.append(node('b','⌄  '+name.toUpperCase()))
-    items.forEach(item=>body.append(node('div','#   '+item,'line')))
-  } else if(active===1){
-    body.append(node('b','●   '+name,'role'))
-    items.forEach(item=>body.append(node('div','✓   '+item,'line')))
-  } else {
-    const embed=node('div','','embed')
-    embed.append(node('strong',name),node('div',items[0]))
-    body.append(embed)
+// Local examples: each approved action modifies one shared sample server.
+const examples = [
+  {
+    prompt: 'Create a Gaming category with team-finder, match-chat, and highlights channels in Northstar.',
+    response: 'Created the Gaming category and all 3 text channels.',
+    summary: '3 channels added'
+  },
+  {
+    prompt: 'Create an Event Host role that can create events and send messages in Northstar.',
+    response: 'Created @Event Host with permission to create events and send messages.',
+    summary: '1 role added'
+  },
+  {
+    prompt: 'Post a welcome embed in #welcome inviting new members to introduce themselves.',
+    response: 'Posted the welcome embed in #welcome.',
+    summary: '1 embed posted'
   }
-  preview.append(body)
-  $('apply').textContent=applied?'Undo changes':'Apply to demo'
-  $('edit').textContent=applied?'Next example':'Edit details'
-  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===active)))
-  document.querySelector('.tabs i').style.transform='translateX('+active*100+'%)'
+]
+let active = 0
+const applied = [false, false, false]
+const exampleButtons = Array.from(document.querySelectorAll('[data-example]'))
+function el(tag, text, className = '') {
+  const element = document.createElement(tag)
+  element.textContent = text
+  element.className = className
+  return element
 }
-function choose(index){active=index;render()}
-tabs.forEach((tab,i)=>tab.onclick=()=>choose(i))
-$('apply').onclick=()=>{drafts[active].applied=!drafts[active].applied;render()}
-$('edit').onclick=()=>{
-  const draft=drafts[active]
-  if(draft.applied)return choose((active+1)%3)
-  const fields=[]
-  modal('Edit '+['channels','role','embed'][active],[],'Update preview',()=>{
-    draft.name=fields[0].value.trim()
-    if(active!==1)draft.items=fields.slice(1).map(f=>f.value.trim())
-    render()
+function group(label, entries) {
+  const section = el('div', '', 'server-group')
+  section.append(el('div', label, 'group-label'))
+  entries.forEach(([icon, text, isNew]) => {
+    const row = el('div', '', 'server-row' + (isNew ? ' added' : ''))
+    row.append(el('span', icon, 'row-icon'), el('span', text))
+    if (isNew) row.append(el('span', 'New', 'row-new'))
+    section.append(row)
   })
-  const labels=[draft.label,...[['Channel 1','Channel 2','Channel 3'],[],['Message']][active]]
-  labels.forEach((label,i)=>{
-    const field=document.createElement(active===2&&i?'textarea':'input')
-    field.value=i?draft.items[i-1]:draft.name
-    field.maxLength=active===2&&i?220:36
-    const wrap=node('label',label,'field')
-    wrap.append(field);$('body').append(wrap);fields.push(field)
-    field.oninput=()=>{
-      if(active===0&&i)field.value=field.value.toLowerCase().replace(/\s/g,'-').replace(/[^a-z0-9-]/g,'')
-      const values=fields.map(x=>x.value.trim())
-      const duplicate=active===0&&new Set(values.slice(1)).size!==3
-      $('confirm').disabled=values.includes('')||duplicate
-      $('confirm').textContent=duplicate?'Channel names must be unique':'Update preview'
-    }
-  })
-  fields[0].focus()
+  return section
 }
-$('reset').onclick=()=>{drafts=structuredClone(presets);choose(0)}
-$('reset').click()
+function render() {
+  const done = applied[active]
+  $('request').textContent = examples[active].prompt
+  $('result').textContent = done ? examples[active].response : 'Ready to run this request.'
+  $('answer').classList.toggle('complete', done)
+  $('run').disabled = done
+  $('run').textContent = done ? '✓ Completed' : 'Run example →'
+  $('undo').hidden = !done
+  $('server-state').textContent = done ? 'Updated' : 'Before'
+  $('server-state').classList.toggle('updated', done)
+  $('summary').textContent = done ? '✓ ' + examples[active].summary : 'Run the example to see the change.'
+  exampleButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === active)))
+  const view = $('preview')
+  view.replaceChildren()
+  if (active === 0) {
+    view.append(group('⌄  INFORMATION', [['#', 'welcome'], ['#', 'announcements']]),
+      group('⌄  COMMUNITY', [['#', 'general'], ['#', 'media']]))
+    if (applied[0]) view.append(group('⌄  GAMING', [['#', 'team-finder', true], ['#', 'match-chat', true], ['#', 'highlights', true]]))
+    else view.append(el('div', 'The Gaming category will appear here.', 'placeholder'))
+  } else if (active === 1) {
+    view.append(group('SERVER ROLES', [['●', 'Admin'], ['●', 'Moderator'], ['●', 'Member'], ...(applied[1] ? [['●', 'Event Host', true]] : [])]))
+    if (applied[1]) {
+      view.append(group('EVENT HOST PERMISSIONS', [['✓', 'Create events'], ['✓', 'Send messages']]))
+    } else view.append(el('div', 'The new role will appear here.', 'placeholder'))
+  } else {
+    view.append(el('div', '# welcome', 'channel-title'), el('div', 'Welcome to #welcome. This is the start of the channel.', 'empty-message'))
+    if (applied[2]) {
+      const post = el('div', '', 'post')
+      const author = el('div', '', 'post-author')
+      const logo = el('img', '', 'bot-icon')
+      logo.src = 'penguin.png'
+      logo.alt = ''
+      author.append(logo, el('strong', 'Servermate'), el('span', 'BOT', 'bot-label'))
+      const embed = el('div', '', 'embed added')
+      embed.append(el('strong', 'Welcome to Northstar!'), el('p', 'Glad you’re here. Introduce yourself in #general and check out #announcements for updates.'))
+      post.append(author, embed)
+      view.append(post)
+    } else view.append(el('div', 'The welcome message will appear here.', 'placeholder'))
+  }
+}
+exampleButtons.forEach((button, i) => button.onclick = () => { active = i; render() })
+$('run').onclick = () => {
+  applied[active] = true
+  render()
+  if (window.matchMedia('(max-width: 760px)').matches) {
+    const panel = $('preview').closest('.demo-panel')
+    panel.tabIndex = -1
+    panel.focus({preventScroll: true})
+    panel.scrollIntoView({block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
+  } else $('undo').focus()
+}
+$('undo').onclick = () => { applied[active] = false; render(); $('run').focus() }
+$('reset').onclick = () => { applied.fill(false); active = 0; render() }
+render()

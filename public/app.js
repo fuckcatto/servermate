@@ -22,7 +22,7 @@ document.querySelectorAll('[data-guide]').forEach(button => button.onclick = () 
   modal('How it works', [
     'Link Discord to see servers you own or administer.',
     'Add Servermate to a server, then copy its ID into ChatGPT with the Servermate plugin enabled.',
-    'Ask for a change and review it before applying. This preview uses sample servers.'
+    'Ask ChatGPT to create channels, roles or embeds. Servermate carries out approved changes. The demo uses a sample server.'
   ], 'Try the demo', () => location.hash = 'demo'))
 $('privacy').onclick = () => modal('Privacy', [
   'This demo runs in your browser. It does not send data to Discord or store your selections after a reload.',
@@ -66,12 +66,12 @@ function renderServers() {
   }))
 }
 function route() {
-  const target = ['servers','connect'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
+  const target = ['servers','connect','demo'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
   document.querySelectorAll('main section').forEach(section => section.hidden = section.id !== target)
   document.body.classList.toggle('inner', target !== 'home')
   $(target).querySelector('h1').focus({preventScroll:true})
-  if (location.hash === '#demo') document.getElementById('demo').scrollIntoView({block:'center'})
-  else window.scrollTo(0,0)
+  document.body.classList.toggle('demonstrating', target === 'demo')
+  window.scrollTo(0,0)
 }
 renderServers()
 window.addEventListener('hashchange',route)

@@ -12,24 +12,39 @@
 <body>
 <header>
 <a class="brand" href="#home"><span class="mark"><img src="penguin.png" alt=""></span>Servermate</a>
-<nav><button data-guide>How it works</button><a href="#servers">Your servers</a></nav>
+<nav aria-label="Main"><button data-guide>How it works</button><a href="#servers">Your servers</a></nav>
+<a class="pill ghost header-connect" href="#connect">Connect Discord <span aria-hidden="true">↗</span></a>
 </header>
 <main>
 <section id="home">
-<div class="pitch">
-<h1 tabindex="-1">Manage Discord<br>from <span>ChatGPT.</span></h1>
-<p>Describe the changes you want. Servermate shows you what will change before you approve it.</p>
-<a class="pill primary launch" href="#connect">Connect Discord</a>
-<small>Preview the setup with a sample server.</small>
+<h1 tabindex="-1">Your server. <em>Your AI.</em></h1>
+<p>Manage your Discord server from ChatGPT.<br class="wide"> Create channels, roles, and embeds with a prompt.</p>
+<div class="actions"><a class="pill primary" href="#connect">Connect Discord <span aria-hidden="true">↗</span></a><a class="pill ghost" href="#demo"><span class="play" aria-hidden="true">▶</span> Try the demo</a></div>
+</section>
+<section id="demo" hidden>
+<div class="demo-heading">
+<div><a class="back" href="#home">← Home</a><h1 tabindex="-1">From prompt to server.</h1><p>Pick an example and watch it change a sample Discord server.</p></div>
+<button id="reset">↺ Reset</button>
 </div>
-<div id="demo" aria-label="Interactive server demo">
-<div class="bar"><b>Interactive demo</b><button id="reset">↺ &nbsp;Reset</button></div>
-<div class="tabs" role="group" aria-label="Choose a task"><i></i><button>Channels</button><button>Roles</button><button>Embeds</button></div>
-<div class="prompt"><span>You</span><div id="request"></div></div>
-<div class="reply"><span class="mark"><img src="penguin.png" alt=""></span><strong>Servermate</strong><small id="summary" role="status"></small></div>
-<div id="preview"></div>
-<div class="bottom"><button id="edit">Edit details</button><button id="apply" class="pill primary">Apply to demo</button></div>
+<div class="demo-grid">
+<div class="demo-panel">
+<div class="panel-head"><span class="panel-icon" aria-hidden="true">AI</span><div><strong>ChatGPT</strong><small>Example conversation</small></div></div>
+<div class="example-area">
+<div class="tabs" role="group" aria-label="Choose an example"><button data-example="0">Channels</button><button data-example="1">Roles</button><button data-example="2">Embeds</button></div>
+<div class="message-label">You</div><blockquote id="request"></blockquote>
+<div id="answer" role="status">
+<div class="message-label">Servermate</div><p id="result"></p>
 </div>
+<div class="demo-actions"><button class="primary pill" id="run">Run example <span aria-hidden="true">→</span></button><button id="undo" hidden>Undo</button></div>
+</div>
+</div>
+<div class="demo-panel">
+<div class="panel-head"><span class="server-icon" aria-hidden="true">N</span><div><strong>Northstar</strong><small>Sample Discord server</small></div><span id="server-state">Before</span></div>
+<div class="server-content" id="preview" aria-live="polite"></div>
+<div class="server-footer" id="summary">Waiting for your request</div>
+</div>
+</div>
+<div class="demo-footer"><small>Interactive simulation. No Discord account or real server is affected.</small><a href="#connect" class="pill ghost">Connect Discord ↗</a></div>
 </section>
 <section id="connect" hidden class="sheet">
 <h1 tabindex="-1">Connect Discord</h1>
@@ -39,9 +54,9 @@
 <small class="note">Preview only. Discord sign-in is unavailable. No account will be linked and no server will be joined.</small>
 </section>
 <section id="servers" hidden class="sheet">
-<div class="heading"><h1 tabindex="-1">Your servers</h1><span class="tag">Demo</span></div>
+<div class="heading"><h1 tabindex="-1">Your servers</h1><span class="tag">Preview</span></div>
 <div id="rows"></div>
-<small class="note" id="notice" role="status">Sample servers only. Changes stay in this tab.</small>
+<small class="note" id="notice" role="status">Sample servers only. Changes stay in this tab.</small><a class="setup-link" href="#demo">See what Servermate can do →</a>
 </section>
 </main>
 <footer><button data-guide>How it works</button><button id="privacy">Privacy</button></footer>
