@@ -6,7 +6,7 @@
 <title>Servermate — Your server. Your AI.</title>
 <meta name="description" content="Connect Discord to your AI assistant and manage your server with a prompt.">
 <link rel="icon" href="penguin.png"><link rel="stylesheet" href="style.css?v=core3">
-<script defer src="app.js"></script><script defer src="demo.js?v=2"></script>
+<script defer src="app.js?v=live1"></script><script defer src="demo.js?v=2"></script>
 <style>
 .core-map{position:relative;isolation:isolate;width:100%;max-width:480px;height:280px;justify-self:center;--tile:64px;--core:104px}
 .core-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -80,12 +80,12 @@
 <section id="connect" class="connect-page" hidden>
 <div class="connect-brand"><img class="connect-logo" src="discord.svg" alt=""><span class="link-dots">·······</span><span class="mark"><img src="penguin.png" alt=""></span></div>
 <h1 tabindex="-1">Connect Discord.</h1><p>Link your account to find the servers where you can install Servermate.</p>
-<div class="permissions"><div><span class="check">✓</span><div><strong>Identify your account</strong><small>Read your Discord profile.</small></div></div><div><span class="check">✓</span><div><strong>Find your servers</strong><small>Show servers you own or administer.</small></div></div><label for="join"><input type="checkbox" id="join"><span><strong>Join the Servermate community</strong><small>Optional. Allow Servermate to join its official server for you.</small></span></label></div>
-<button class="button primary full" id="continue"><img class="logo-icon dark-logo" src="discord.svg" alt=""> Preview your servers</button>
-<small class="disclaimer">Preview only. Discord sign-in is unavailable.</small>
+<div class="permissions"><div><span class="check">✓</span><div><strong>Identify your account</strong><small>Read your Discord profile.</small></div></div><div><span class="check">✓</span><div><strong>Find your servers</strong><small>Show servers you own or administer.</small></div></div></div>
+<button class="button primary full" id="continue"><img class="logo-icon dark-logo" src="discord.svg" alt=""> Connect Discord</button>
+<small class="disclaimer">Discord sign-in requires the live Servermate backend.</small>
 </section>
 <section id="servers" class="workspace" hidden>
-<div class="page-top"><h1 tabindex="-1">Your servers</h1><span class="sample-label">Sample servers</span></div>
+<div class="page-top"><h1 tabindex="-1">Your servers</h1><button id="logout" class="button secondary" hidden>Sign out</button></div>
 <div class="servers-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input id="server-search" type="search" placeholder="Search servers" aria-label="Search servers"></label></div>
 <div id="rows" class="servers-grid"></div>
 <div class="servers-footer"><span id="notice" role="status"></span></div>
