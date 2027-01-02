@@ -12,6 +12,7 @@ const initial = () => ({
   selected:'general'
 })
 let state = initial()
+let history = []
 const descriptions = {
   welcome: 'Introduce yourself and meet the community.',
   rules: 'Please respect other members and keep discussions in the appropriate channels.',
@@ -103,6 +104,7 @@ function renderServer() {
 }
 function applyExample(example) {
   if(state.applied.has(example)) return
+  history.push(structuredClone(state))
   let message
   switch(example) {
     case 'channels':
@@ -124,10 +126,20 @@ function applyExample(example) {
   }
   state.applied.add(example)
   renderServer()
+  $('undo') && ($('undo').disabled=false)
   $('server-summary').textContent='✓ '+message
 }
 document.querySelectorAll('[data-example]').forEach(btn=>btn.onclick=()=>applyExample(btn.dataset.example))
+if($('undo')) $('undo').onclick=()=>{
+  if(!history.length)return
+  state=history.pop()
+  renderServer()
+  $('undo') && ($('undo').disabled=!history.length)
+  $('server-summary').textContent='Last change undone.'
+}
 $('reset').onclick=()=>{
+  history=[]
+  $('undo') && ($('undo').disabled=true)
   state=initial()
   renderServer()
   $('server-summary').textContent=''
