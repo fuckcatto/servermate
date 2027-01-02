@@ -1,0 +1,3 @@
+# Deployment
+
+Use Node 22.13+ on a single instance behind an HTTPS reverse proxy. Mount a private persistent volume and set SESSION_DB to a file on it. Set PUBLIC_ORIGIN to the HTTPS origin (no trailing slash), DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET as server-side secrets. Register PUBLIC_ORIGIN/api/auth/callback in Discord's developer portal. Start from repository root with `node backend/server.mjs`. Run `node --test backend/*.test.mjs` first. The static GitHub Pages host cannot execute OAuth. Do not expose or commit the database; restrict volume access and encrypt at rest. Sessions expire after at most one hour; no refresh token is retained. Bot installation and AI tool authorization are not implemented.
