@@ -1,10 +1,6 @@
 const $ = id => document.getElementById(id)
-const servers = [
-  {name:'Northstar', id:'100000000000000001', icon:'N', theme:'north', installed:true},
-  {name:'Studio 404', id:'100000000000000002', icon:'404', theme:'studio', installed:false},
-  {name:'Evergreen', id:'100000000000000003', icon:'E', theme:'evergreen', installed:false},
-  {name:'The Arcade', id:'100000000000000004', icon:'A', theme:'arcade', installed:true}
-]
+let servers = []
+let serverStatus = "Connect Discord to view your servers."
 const dialog = document.querySelector('dialog')
 function modal(title, paragraphs, action, callback) {
   $('title').textContent = title
@@ -24,11 +20,22 @@ document.querySelectorAll('[data-guide]').forEach(button => button.onclick = () 
     'Add Servermate to your server, then copy its ID into ChatGPT with the Servermate plugin enabled.',
     'Ask ChatGPT to make a change. The local demo shows the result using sample data.'
   ], 'Try the demo', () => location.hash = 'demo'))
-$('privacy').onclick = () => modal('Privacy', ['This preview runs locally in your browser. It does not send information to Discord or an AI service. Your demo state resets on reload.', 'Copy ID copies a sample ID to your clipboard only when you choose it.'], 'Close')
-$('continue').onclick = () => {
-  const show = () => location.hash = 'servers'
-  if ($('join').checked) modal('Community membership', ['In the live flow, Discord will request permission to add you to the official Servermate community. This preview joins nothing.'], 'View sample servers', show)
-  else show()
+$('privacy').onclick = () => modal('Privacy', ['The demo runs locally. Live sign-in uses Discord OAuth and server-side sessions.', 'Copy ID copies a server ID only when you choose it.'], 'Close')
+$('continue').onclick = () => { location.href='/api/auth/start' }
+$('logout').onclick=async()=>{try{const r=await fetch('/api/logout',{method:'POST'});if(!r.ok)throw Error();servers=[];$('logout').hidden=true;location.hash='connect'}catch{ $('notice').textContent='Sign out failed. Try again.' }}
+let loadVersion=0
+async function loadServers(){
+ const version=++loadVersion;servers=[];serverStatus='Loading servers…';renderServers()
+ try{
+ const r=await fetch('/api/guilds',{cache:'no-store'})
+ if(version!==loadVersion)return
+ if(r.status===401){serverStatus='Connect Discord to view your servers.';$('logout').hidden=true;return}
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ servers=data.guilds.map(g=>({...g,icon:g.name.slice(0,1),theme:'north'}))
+ serverStatus='No manageable servers found.';$('logout').hidden=false
+ }catch{serverStatus='Live backend unavailable. Try again later.'}
+ finally{if(version===loadVersion)renderServers()}
 }
 function element(tag, text = '', className = '') {
   const e = document.createElement(tag)
@@ -40,10 +47,10 @@ async function copy(server, button) {
   try {
     await Promise.race([navigator.clipboard.writeText(server.id), new Promise((_, reject) => setTimeout(reject, 1800))])
     button.textContent = 'Copied!'
-    $('notice').textContent = 'Sample ID copied for ' + server.name + '.'
+    $('notice').textContent = 'Server ID copied for ' + server.name + '.'
     setTimeout(() => button.textContent = 'Copy ID', 1800)
   } catch {
-    modal('Copy sample ID', [server.id], 'Done')
+    modal('Copy server ID', [server.id], 'Done')
   }
 }
 function renderServers() {
@@ -54,23 +61,16 @@ function renderServers() {
     const avatar = element('span', server.icon, 'avatar ' + server.theme)
     avatar.setAttribute('aria-hidden','true')
     const info = element('div', '', 'server-info')
-    const status = element('small', server.installed ? 'Servermate is in!' : 'Servermate isn’t installed')
+    const status = element('small', 'Administrator access')
     status.prepend(element('span', '', 'status-dot'))
     info.append(element('strong', server.name), status)
-    const button = element('button', server.installed ? 'Copy ID' : 'Add Bot', 'button ' + (server.installed ? 'secondary' : 'primary'))
+    const button = element('button', 'Copy ID', 'button ' + ('secondary'))
     button.setAttribute('aria-label', button.textContent + ' · ' + server.name)
-    button.onclick = () => server.installed ? copy(server, button) :
-      modal('Add to ' + server.name + '?', ['This simulates installation on a sample server. No Discord permissions are requested.'], 'Simulate install', () => {
-        server.installed = true
-        renderServers()
-        $('notice').textContent = 'Demo installation complete for ' + server.name + '.'
-        const target = [...$('rows').querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Copy ID · ' + server.name)
-        target?.focus()
-      })
+    button.onclick = () => copy(server, button)
     card.append(avatar, info, button)
     return card
   }))
-  if (!matches.length) $('rows').append(element('div','No servers match your search.','empty-search'))
+  if (!matches.length) $('rows').append(element('div',servers.length?'No servers match your search.':serverStatus,'empty-search'))
 }
 $('server-search').addEventListener('input', renderServers)
 function route() {
@@ -84,6 +84,7 @@ function route() {
   document.body.dataset.page = target
   $(target).querySelector('h1').focus({preventScroll: true})
   window.scrollTo(0, 0)
+  if(target==='servers')loadServers()
 }
 renderServers()
 window.addEventListener('hashchange',route)
