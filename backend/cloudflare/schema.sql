@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS oauth_state (id TEXT PRIMARY KEY, expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, token TEXT NOT NULL, expires INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS state_exp ON oauth_state(expires); CREATE INDEX IF NOT EXISTS session_exp ON sessions(expires);
