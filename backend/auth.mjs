@@ -1,7 +1,6 @@
 import {listManagedGuilds} from './discord.mjs';
 import {randomBytes, timingSafeEqual} from 'node:crypto';
-export function createHandler({clientId,clientSecret,origin,request=fetch,now=Date.now}){
- const sessions=new Map(), pending=new Map();
+export function createHandler({clientId,clientSecret,origin,request=fetch,now=Date.now,sessions=new Map(),pending=new Map()}){
  const random=()=>randomBytes(32).toString('hex');
  const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
  const reply=(res,status,data,headers={})=>{res.writeHead(status,{'Cache-Control':'no-store','Content-Type':'application/json',...headers});res.end(JSON.stringify(data))};
