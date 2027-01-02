@@ -21,8 +21,17 @@ document.querySelectorAll('[data-guide]').forEach(button => button.onclick = () 
     'Ask ChatGPT to make a change. The local demo shows the result using sample data.'
   ], 'Try the demo', () => location.hash = 'demo'))
 $('privacy').onclick = () => modal('Privacy', ['The demo runs locally. Live sign-in uses Discord OAuth and server-side sessions.', 'Copy ID copies a server ID only when you choose it.'], 'Close')
-$('continue').onclick = () => { location.href='/api/auth/start' }
-$('logout').onclick=async()=>{try{const r=await fetch('/api/logout',{method:'POST'});if(!r.ok)throw Error();servers=[];$('logout').hidden=true;location.hash='connect'}catch{ $('notice').textContent='Sign out failed. Try again.' }}
+$('continue').onclick = async () => {
+ const button=$('continue');button.disabled=true
+ try {
+ const r=await fetch('/api/guilds',{cache:'no-store'})
+ if(r.status!==401&&!r.ok)throw Error()
+ if(!(r.headers.get('content-type')||'').includes('application/json'))throw Error()
+ location.href='/api/auth/start'
+ }catch{modal('Discord connection unavailable',['The live backend has not been connected to this website yet. You can still try the interactive demo.'],'Try demo',()=>location.hash='demo')}
+ finally{button.disabled=false}
+}
+$('logout').onclick=async()=>{try{const r=await fetch('/api/logout',{method:'POST'});if(!r.ok)throw Error();++loadVersion;servers=[];$('logout').hidden=true;location.hash='connect'}catch{ $('notice').textContent='Sign out failed. Try again.' }}
 let loadVersion=0
 async function loadServers(){
  const version=++loadVersion;servers=[];serverStatus='Loading servers…';renderServers()
