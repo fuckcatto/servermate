@@ -25,7 +25,8 @@ jobs:
           test -s public/style.css
           node --check public/app.js
           node --check public/demo.js
-          node --test backend/discord.test.mjs
+          node --check backend/server.mjs
+          node --test backend/*.test.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
